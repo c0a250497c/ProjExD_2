@@ -85,6 +85,10 @@ def main():
         bb_rct.clamp_ip(screen.get_rect())
         screen.blit(bb_img, bb_rct)
 
+        # こうかとんと爆弾の衝突判定
+        if kk_rct.colliderect(bb_rct):
+            return
+
         pg.display.update()
         tmr += 1
         clock.tick(50)
