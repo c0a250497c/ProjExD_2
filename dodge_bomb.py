@@ -78,11 +78,36 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
     return bb_imgs, bb_accs
 
 
+def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
+    """
+    移動方向に対応するこうかとん画像を生成する。
+    引数：なし
+    戻り値：移動量タプルと画像Surfaceの辞書
+    """
+    base_img = pg.image.load("fig/3.png")
+    right_img = pg.transform.flip(base_img, True, False)
+
+    kk_imgs = {
+        (0, 0): pg.transform.rotozoom(base_img, 0, 0.9),
+        (-5, 0): pg.transform.rotozoom(base_img, 0, 0.9),
+        (-5, -5): pg.transform.rotozoom(base_img, -45, 0.9),
+        (0, -5): pg.transform.rotozoom(right_img, 90, 0.9),
+        (5, -5): pg.transform.rotozoom(right_img, 45, 0.9),
+        (5, 0): pg.transform.rotozoom(right_img, 0, 0.9),
+        (5, 5): pg.transform.rotozoom(right_img, -45, 0.9),
+        (0, 5): pg.transform.rotozoom(right_img, -90, 0.9),
+        (-5, 5): pg.transform.rotozoom(base_img, 45, 0.9),
+    }
+
+    return kk_imgs
+
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
     bg_img = pg.image.load("fig/pg_bg.jpg")
-    kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
+    kk_imgs = get_kk_imgs()
+    kk_img = kk_imgs[(0, 0)]
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
 
@@ -122,6 +147,10 @@ def main():
         if not all(check_bound(kk_rct)):
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
 
+        # 移動方向に応じて画像を切り替える
+        kk_img = kk_imgs[tuple(sum_mv)]
+        kk_rct = kk_img.get_rect(center=kk_rct.center)
+        kk_rct.clamp_ip(screen.get_rect())
         screen.blit(kk_img, kk_rct)
 
         # 爆弾の移動と画面端での反射
