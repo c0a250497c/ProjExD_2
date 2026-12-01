@@ -1,6 +1,7 @@
 ﻿import os
 import random
 import sys
+import time
 
 import pygame as pg
 
@@ -23,6 +24,37 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     horizontal = 0 <= obj_rct.left and obj_rct.right <= WIDTH
     vertical = 0 <= obj_rct.top and obj_rct.bottom <= HEIGHT
     return horizontal, vertical
+
+
+def gameover(screen: pg.Surface) -> None:
+    """
+    ゲームオーバー画面を5秒間表示する。
+    引数：ゲーム画面のSurface
+    戻り値：なし
+    """
+    overlay = pg.Surface((WIDTH, HEIGHT))
+    overlay.fill((0, 0, 0))
+    overlay.set_alpha(200)
+
+    font = pg.font.Font(None, 80)
+    text_img = font.render("Game Over", True, (255, 255, 255))
+    text_rct = text_img.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+    overlay.blit(text_img, text_rct)
+
+    # 泣いているこうかとんを文字の左右に配置する
+    cry_img = pg.image.load("fig/8.png")
+    left_rct = cry_img.get_rect(
+        midright=(text_rct.left - 20, HEIGHT // 2)
+    )
+    right_rct = cry_img.get_rect(
+        midleft=(text_rct.right + 20, HEIGHT // 2)
+    )
+    overlay.blit(cry_img, left_rct)
+    overlay.blit(cry_img, right_rct)
+
+    screen.blit(overlay, (0, 0))
+    pg.display.update()
+    time.sleep(5)
 
 
 def main():
@@ -87,6 +119,7 @@ def main():
 
         # こうかとんと爆弾の衝突判定
         if kk_rct.colliderect(bb_rct):
+            gameover(screen)
             return
 
         pg.display.update()
