@@ -18,6 +18,13 @@ DELTA = {
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 
+def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
+    """Rectが画面内にあるか横方向と縦方向について判定する。"""
+    horizontal = 0 <= obj_rct.left and obj_rct.right <= WIDTH
+    vertical = 0 <= obj_rct.top and obj_rct.bottom <= HEIGHT
+    return horizontal, vertical
+
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -58,11 +65,24 @@ def main():
                 sum_mv[0] += delta[0]
                 sum_mv[1] += delta[1]
 
+        # 画面外に出た場合は移動前の位置に戻す
         kk_rct.move_ip(sum_mv)
+        if not all(check_bound(kk_rct)):
+            kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
+
         screen.blit(kk_img, kk_rct)
 
-        # 爆弾の移動と描画
+        # 爆弾の移動と画面端での反射
         bb_rct.move_ip(vx, vy)
+        horizontal, vertical = check_bound(bb_rct)
+
+        if not horizontal:
+            vx = -vx
+
+        if not vertical:
+            vy = -vy
+
+        bb_rct.clamp_ip(screen.get_rect())
         screen.blit(bb_img, bb_rct)
 
         pg.display.update()
